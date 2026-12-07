@@ -1,8 +1,10 @@
 """Run each M3 probe in isolation and record its commands and raw output."""
 
+import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import tempfile
@@ -33,10 +35,10 @@ def probe(log, compile_command, execute_command=None, *, output=None, diagnostic
     global passed
     result = run(log, *compile_command)
     if diagnostic:
-        success = result.returncode == 1 and diagnostic in result.stdout
+        success = result.returncode == 1 and re.search(diagnostic, result.stdout) is not None
     elif result.returncode == 0:
         result = run(log, *execute_command)
-        success = result.returncode == 0 and result.stdout == output.encode()
+        success = result.returncode == 0 and result.stdout.replace(b"\r\n", b"\n") == output.encode()
     else:
         success = False
     if success:
@@ -45,11 +47,12 @@ def probe(log, compile_command, execute_command=None, *, output=None, diagnostic
         failures.append(shlex.join(map(str, compile_command)))
 
 
-def main(build):
+def main(build, log_dir):
+    os.environ["LC_ALL"] = "C"
     os.environ["DOTNET_CLI_HOME"] = str(build / "dotnet-home")
     os.environ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
     os.environ["PYTHONPYCACHEPREFIX"] = str(build / "pycache")
-    with open("logs/tool_versions.log", "wb") as log:
+    with (log_dir / "tool_versions.log").open("wb") as log:
         for command in [
             ("g++", "--version"), ("javac", "-version"), ("java", "-version"),
             ("node", "--version"), ("dotnet", "--info"), ("python3", "--version"),
@@ -67,18 +70,18 @@ def main(build):
         if run(log, "dotnet", compiler, "-version").returncode != 0:
             raise RuntimeError("Could not identify the Roslyn compiler version")
 
-    with open("logs/cpp.log", "wb") as log:
+    with (log_dir / "cpp.log").open("wb") as log:
         for name, expected in [
             ("goto", JUMP), ("fallthrough", CASES), ("explicit_fallthrough", CASES),
             ("labelled_break", None), ("labelled_continue", None),
         ]:
             binary = build / name
-            diagnostic = b"expected ';' after" if expected is None else None
+            diagnostic = rb"expected ';' (after|before)" if expected is None else None
             probe(log, ("g++", "-std=c++17", "-pedantic-errors", "-Wimplicit-fallthrough",
                         f"probes/cpp/{name}_test.cpp", "-o", binary),
                   (binary,), output=expected, diagnostic=diagnostic)
 
-    with open("logs/java.log", "wb") as log:
+    with (log_dir / "java.log").open("wb") as log:
         for name, expected in [
             ("GotoTest", None), ("FallthroughTest", CASES), ("ArrowSwitchTest", FIRST),
             ("LabelledBreakTest", BREAK), ("LabelledContinueTest", CONTINUE),
@@ -87,7 +90,7 @@ def main(build):
             probe(log, ("javac", "--release", "17", "-d", build, f"probes/java/{name}.java"),
                   ("java", "-cp", build, name), output=expected, diagnostic=diagnostic)
 
-    with open("logs/javascript.log", "wb") as log:
+    with (log_dir / "javascript.log").open("wb") as log:
         for name, expected in [
             ("goto", None), ("fallthrough", CASES), ("switch_break", FIRST),
             ("labelled_break", BREAK), ("labelled_continue", CONTINUE),
@@ -104,7 +107,7 @@ def main(build):
         "tfm": "net11.0",
         "framework": {"name": "Microsoft.NETCore.App", "version": framework_version},
     }}))
-    with open("logs/csharp.log", "wb") as log:
+    with (log_dir / "csharp.log").open("wb") as log:
         for name, expected, diagnostic in [
             ("goto", JUMP, None), ("fallthrough", None, b"CS0163"),
             ("explicit_fallthrough", CASES + "Default\n", None),
@@ -119,7 +122,7 @@ def main(build):
                   ("dotnet", "exec", "--runtimeconfig", runtime_config, assembly),
                   output=expected, diagnostic=diagnostic)
 
-    with open("logs/python.log", "wb") as log:
+    with (log_dir / "python.log").open("wb") as log:
         for name, expected in [
             ("goto", None), ("match_syntax", None), ("if_elif", FIRST),
             ("labelled_break", None), ("labelled_continue", None),
@@ -131,8 +134,13 @@ def main(build):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--log-dir", type=Path, default=ROOT / "logs",
+                        help="Write fresh probe logs here (default: project logs/)")
+    args = parser.parse_args()
+    args.log_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="cs305-m3-") as scratch:
-        main(Path(scratch))
+        main(Path(scratch), args.log_dir)
     print(f"{passed} probes matched expectations")
     for command in failures:
         print(f"Unexpected result: {command}")

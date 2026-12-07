@@ -76,6 +76,22 @@ int named = fallthrough;
 '''
         self.assertEqual([h["feature"] for h in counter.find_matches(source, "C++")], ["goto"])
 
+    def test_cpp_case_expression_can_contain_member_access(self):
+        source = """
+struct Item { int code; };
+constexpr Item item{1};
+constexpr auto ptr = &item;
+void f(int x) {
+    switch (x) {
+        case ptr->code: ++x;
+        default: break;
+    }
+}
+"""
+        [hit] = list(counter.find_matches(source, "C++"))
+        self.assertEqual(hit["feature"], "implicit_fallthrough_candidate")
+        self.assertEqual((hit["source"], hit["target_source"]), ("case ptr->code:", "default:"))
+
     def test_csharp_literals_and_distinct_gotos(self):
         source = r'''
 #error goto directive_only;

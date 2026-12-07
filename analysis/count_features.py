@@ -144,13 +144,14 @@ def direct_tokens(start, stop, ends):
         start = ends.get(start, start) + 1
 
 
-def switch_labels(words, direct):
+def switch_labels(words, direct, language):
+    separators = {":", "->"} if language == "Java" else {":"}
     labels = []
     start = None
     ternary = 0
     for index in direct:
         word = words[index]
-        if word == "case" or (word == "default" and words[index + 1] in (":", "->")):
+        if word == "case" or (word == "default" and words[index + 1] in separators):
             start = index
             ternary = 0
         elif start is not None:
@@ -158,7 +159,7 @@ def switch_labels(words, direct):
                 ternary += 1
             elif word == ":" and ternary:
                 ternary -= 1
-            elif word in (":", "->") and ternary == 0:
+            elif word in separators and ternary == 0:
                 labels.append((start, index))
                 start = None
     return labels
@@ -221,7 +222,7 @@ def implicit_matches(words, ends, attributes, language):
                 break
 
     for start, stop in switches:
-        labels = switch_labels(words, direct_tokens(start + 1, stop, ends))
+        labels = switch_labels(words, direct_tokens(start + 1, stop, ends), language)
         if any(words[last] == "->" for _, last in labels):
             continue
         for (first, last), (target, target_end) in zip(labels, labels[1:]):
