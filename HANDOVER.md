@@ -1,6 +1,17 @@
 # CS305 Project 9 handover for Eren
 
-**Conditionally ready.** M1–M8 technical preparation is complete. M3 probe logs are preliminary evidence, and M4–M7 workflow checks used synthetic fixtures. The official repository runs, manual decisions, and group approvals are pending. M8 passed 15 fixture tests and exercised the complete workflow on three synthetic Git repositories. Confirm this checklist against the instructor’s original brief, which is absent from the project checkout.
+## Experiment status — 15 December 2026
+
+- Corpus setup, LOC counting and feature counting completed for all three repositories.
+- Validation: 143 samples reviewed and approved, with 118 confirmed and 25 rejected.
+- Precision and confirmed occurrence exports completed.
+- Classification sample: 30 occurrences selected using seed 7305, with 10 from each repository.
+- First classification draft reviewed and approved.
+- Second independent classification and final decisions are pending.
+- Preliminary spot check: 6 files, 850 lines, 2 correct detections, 2 false positives and 0 observed misses.
+- Independent spot-check review is pending.
+
+The spot check is diagnostic and does not establish corpus-wide recall. Classification results remain preliminary until independent review is completed.
 
 ## 1. Install and clone
 
