@@ -1,17 +1,19 @@
 # CS305 Project 9 handover for Eren
 
-## Experiment status — 15 December 2026
+## Experiment status — 18 December 2026
 
-- Corpus setup, LOC counting and feature counting completed for all three repositories.
-- Validation: 143 samples reviewed and approved, with 118 confirmed and 25 rejected.
+- Corpus setup, LOC counting and feature counting completed.
+- Validation: 143 reviewed, 118 confirmed and 25 rejected.
 - Precision and confirmed occurrence exports completed.
-- Classification sample: 30 occurrences selected using seed 7305, with 10 from each repository.
-- First classification draft reviewed and approved.
-- Second independent classification and final decisions are pending.
-- Preliminary spot check: 6 files, 850 lines, 2 correct detections, 2 false positives and 0 observed misses.
-- Independent spot-check review is pending.
+- Classification sample: 30 occurrences from three repositories.
+- First classification draft approved by Eren.
+- Second classification review completed by Irmak.
+- 21 agreed classifications finalized.
+- 9 disagreements pending adjudication by Buse.
+- Preliminary spot check completed for 6 files.
+- Independent spot-check review assigned to Omer.
 
-The spot check is diagnostic and does not establish corpus-wide recall. Classification results remain preliminary until independent review is completed.
+Classification and spot-check reconciliation are pending.
 
 ## 1. Install and clone
 

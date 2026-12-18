@@ -1,6 +1,6 @@
 # CS305 Project 9 — Is goto still considered harmful?
 
-**Work in progress.** M1–M8 technical preparation is complete. Group approval of the proposed experiment decisions and the official experiments are pending.
+**Work in progress.** M1–M8 technical preparation is complete. Corpus runs and validation exports are complete. Classification reconciliation and independent spot-check review are pending.
 
 The project examines `goto`, switch fall-through, and labelled control flow. The repository experiment is scoped to LLVM (C++), .NET Runtime (C#), and Apache Tomcat (Java).
 
